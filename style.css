@@ -1,0 +1,172 @@
+body {
+    background-image: url('background.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    margin: 0;
+    padding: 0;
+    font-family: 'Courier New', Courier, monospace; /* Detective style font */
+}
+
+/* Ensure your board container is centered and visible over the background */
+.investigation-board {
+    background: rgba(0, 0, 0, 0.4); /* Slight dark overlay to make clues pop */
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Investigation Board */
+
+.investigation-board::after {
+    content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 10%, rgba(0,0,0,0.95) 25%);
+    pointer-events: none; z-index: 100;
+}
+
+/* Cards */
+.paper { position: absolute; background: #fdfdfd; padding: 12px; box-shadow: 5px 5px 15px #000; cursor: pointer; z-index: 10; transition: 0.3s; }
+.suspect-card { width: 220px; height: 280px; }
+.evidence-card { width: 180px; height: 220px; }
+.hidden-item { opacity: 0; pointer-events: none; }
+.img-frame { width: 100%; height: 75%; background-size: cover; background-position: center; border-bottom: 2px solid #ddd; }
+.label { text-align: center; margin: 8px 0; font-size: 0.9rem; font-weight: bold; }
+.status-tag { display: block; background: #b71c1c; color: #fff; font-size: 0.7rem; text-align: center; padding: 2px; }
+
+/* Dossier Layout */
+.modal { display: none; position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); }
+.modal-content.dossier-layout { width: 85%; max-width: 900px; margin: 3% auto; background: #f4f1ea; padding: 20px; border: 3px solid #8b4513; }
+.modal-body { display: flex; gap: 30px; height: 500px; }
+.dossier-left { flex: 1; text-align: center; border-right: 1px dashed #aaa; padding-right: 15px; }
+.profile-frame { width: 200px; height: 240px; margin: 0 auto 15px; border: 8px solid #fff; box-shadow: 0 4px 8px #000; }
+.profile-frame img { width: 100%; height: 100%; object-fit: cover; }
+.dossier-right { flex: 2; display: flex; flex-direction: column; }
+#chat-history { flex: 1; overflow-y: auto; background: #e8e4d9; padding: 10px; margin-bottom: 10px; border: 1px inset #ccc; }
+
+/* Canvas Area */
+#canvas-container { position: relative; width: 800px; height: 500px; border: 10px solid #fff; }
+#scene-img { width: 100%; height: 100%; }
+#drawingCanvas { position: absolute; top: 0; left: 0; cursor: crosshair; }
+
+/* FIR/Accuse Box */
+.fir-folder, .accuse-box { background: #d7ccc8; padding: 30px; width: 500px; margin: 10% auto; border: 1px solid #333; box-shadow: 10px 10px 50px #000; }
+.confidential-stamp { float: right; border: 3px solid #b71c1c; color: #b71c1c; padding: 5px; transform: rotate(15deg); }
+.start-btn { width: 100%; padding: 15px; background: #3e2723; color: #fff; border: none; cursor: pointer; margin-top: 10px; }
+.dialogue-btn { display: block; width: 100%; padding: 8px; margin: 4px 0; background: #3e2723; color: #fff; border: none; text-align: left; font-family: inherit; cursor: pointer; }
+.dialogue-btn:hover { background: #b71c1c; }
+.close-btn { float: right; font-size: 2rem; cursor: pointer; }
+/* The Paper/Photo Container */
+.evidence-card {
+    position: absolute;
+    background: #fdf5e6; /* Old paper color */
+    padding: 10px 10px 25px 10px;
+    box-shadow: 3px 5px 15px rgba(0,0,0,0.5);
+    transition: transform 0.3s ease, z-index 0s;
+    cursor: pointer;
+    border: 1px solid #d2b48c;
+}
+
+/* Creating the "Pin" at the top center of every card */
+.evidence-card::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 15px;
+    background: radial-gradient(circle at 30% 30%, #ff4d4d, #800000);
+    border-radius: 50%;
+    box-shadow: 1px 2px 3px rgba(0,0,0,0.4);
+    z-index: 10;
+}
+
+/* The "Pop Up" Effect on Hover */
+.evidence-card:hover {
+    transform: scale(1.1) rotate(0deg) !important; /* Straightens and enlarges */
+    z-index: 100; /* Brings to the very front */
+    box-shadow: 10px 20px 30px rgba(0,0,0,0.6);
+}
+
+/* Individual Rotations for the "Messy" look */
+.rotate-left { transform: rotate(-3deg); }
+.rotate-right { transform: rotate(4deg); }
+.rotate-slight { transform: rotate(2deg); }
+.rotate-heavy { transform: rotate(-5deg); }
+/* 1. Base Rotation Angles */
+.rot-left { transform: rotate(-4deg); }
+.rot-right { transform: rotate(3deg); }
+.rot-slight { transform: rotate(2deg); }
+
+/* 2. Common card settings (Evidence & Suspects) */
+.paper {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    z-index: 1; /* Normal stacking */
+}
+
+/* 3. The Pop-Up Effect */
+.paper:hover {
+    /* rotate(0deg) straightens the image, scale(1.1) grows it */
+    transform: scale(1.1) rotate(0deg) !important;
+    z-index: 100; /* Makes sure it stays on top of other photos */
+    box-shadow: 10px 15px 30px rgba(0,0,0,0.6);
+    cursor: pointer;
+}
+
+/* 4. Fix for the pins to stay on top */
+.pin {
+    z-index: 10;
+    pointer-events: none; /* Prevents pin from blocking the card click */
+}
+.success-overlay {
+    background: rgba(0, 0, 0, 0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.arrest-container { text-align: center; }
+
+#handcuff-gif {
+    width: 300px;
+    border-radius: 50%;
+    box-shadow: 0 0 50px #ff0000;
+    margin-bottom: 20px;
+}
+
+.paper-letter {
+    display: none; /* Triggered by JS */
+    background: #fdf5e6;
+    padding: 40px;
+    max-width: 500px;
+    color: #2c1810;
+    font-family: 'Cursive', serif;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+    border: 1px solid #d2b48c;
+    position: relative;
+    animation: slideUp 1s ease-out;
+}
+
+.seal { 
+    position: absolute; top: 10px; right: 10px; 
+    border: 2px solid #8b0000; color: #8b0000; 
+    padding: 5px; font-weight: bold; transform: rotate(15deg);
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Shake effect for the whole screen */
+.shake {
+    animation: shake 0.5s;
+}
+
+@keyframes shake {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    10% { transform: translate(-1px, -2px) rotate(-1deg); }
+    30% { transform: translate(3px, 2px) rotate(0deg); }
+    50% { transform: translate(-1px, 2px) rotate(-1deg); }
+    100% { transform: translate(1px, -2px) rotate(0deg); }
+}

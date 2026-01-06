@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case File: The Blackwood Paradox</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Homemade+Apple&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="briefing-overlay">
+    <div class="fir-folder">
+        <div class="fir-header">
+            <span class="confidential-stamp">CONFIDENTIAL</span>
+            <h1>F.I.R. REPORT #4028-B</h1>
+            <p><strong>VICTIM:</strong> Julian Vane | <strong>ESTATE:</strong> Blackwood Manor</p>
+        </div>
+        <div class="fir-body">
+            <p><strong>INCIDENT:</strong> Victim found in locked library. Digitalis poisoning suspected.</p>
+            <p><strong>SCENE:</strong> Evidence of a struggle at 10:15 PM, but death occurred at 11:00 PM.</p>
+            <br>
+            <p class="handwriting">"The truth is hidden in plain sight. Observe the scene, decode the secrets."</p>
+        </div>
+        <button class="start-btn" onclick="startInvestigation()">BEGIN INVESTIGATION</button>
+    </div>
+</div>
+
+<div class="investigation-board" id="board">
+    <div id="crime_scene_photo" class="paper evidence-card rot-slight" style="top: 5%; left: 35%;" onclick="openCrimeScene()">
+        <div class="pin pin-red"></div>
+        <div class="img-frame" style="background-image: url('crime\ scene\ photo.png');"></div>
+        <p class="label">CRIME SCENE PHOTO</p>
+        <span class="status-tag">INSPECT PHOTO</span>
+    </div>
+
+    <div id="arthur" class="paper suspect-card rot-left" style="top: 45%; left: 35%;" onclick="openClue('arthur')">
+        <div class="pin pin-yellow"></div>
+        <div class="img-frame" style="background-image: url('Arthur.png');"></div>
+        <p class="label">Arthur (Butler)</p>
+        <button class="accuse-trigger" onclick="openAccusation('arthur')">INTERROGATE</button>
+    </div>
+
+    <div id="eleanor" class="paper suspect-card rot-right" style="top: 10%; left: 70%;" onclick="openClue('eleanor')">
+        <div class="pin pin-red"></div>
+        <div class="img-frame" style="background-image: url('Eleanor.png');"></div>
+        <p class="label">Eleanor (Widow)</p>
+        <button class="accuse-trigger" onclick="openAccusation('eleanor')">INTERROGATE</button>
+    </div>
+
+    <div id="marcus" class="paper suspect-card rot-left" style="top: 50%; left: 5%;" onclick="openClue('marcus')">
+        <div class="pin pin-blue"></div>
+        <div class="img-frame" style="background-image: url('Markus.png');"></div>
+        <p class="label">Marcus (Rival)</p>
+        <button class="accuse-trigger" onclick="openAccusation('markus')">INTERROGATE</button>
+    </div>
+
+    <div id="aris" class="paper suspect-card rot-right" style="top: 10%; left: 5%;" onclick="openClue('aris')">
+        <div class="pin pin-blue"></div>
+        <div class="img-frame" style="background-image: url('Aris.png');"></div>
+        <p class="label">Dr. Aris (Physician)</p>
+        <button class="accuse-trigger" onclick="openAccusation('aris')">INTERROGATE</button>
+    </div>
+
+    <div id="cipher_note" class="paper evidence-card rot-slight" style="top: 60%; left: 60%;" onclick="openClue('cipher_note')">
+        <div class="pin pin-blue"></div>
+        <div class="img-frame" style="background-image: url('note.png');"></div>
+        <p class="label">Torn Coded Note</p>
+    </div>
+
+    <div id="library_locker" class="paper evidence-card hidden-item rot-left" style="top: 35%; left: 75%;" onclick="openLockerUI()">
+        <div class="pin pin-red"></div>
+        <div class="img-frame" style="background-image: url('cupboard.png');"></div>
+        <p class="label">Library Cupboard</p>
+        <span class="status-tag" id="locker-tag">LOCKED</span>
+    </div>
+    <div id="broken_watch" class="paper evidence-card rot-right" style="top: 75%; left: 40%;" onclick="openClue('broken_watch')">
+    <div class="pin pin-red"></div>
+    <div class="img-frame" style="background-image: url('watch.png');"></div>
+    <p class="label">Broken Pocket Watch</p>
+    <span class="status-tag">EVIDENCE #102</span>
+</div>
+<div id="news_clipping" class="paper evidence-card rot-slight" style="top: 60%; left: 85%;" onclick="openClue('news_clipping')">
+    <div class="pin pin-blue"></div>
+    <div class="img-frame" style="background-image: url('news.png');"></div>
+    <p class="label">Old News Clipping</p>
+</div>
+<div id="news_clipping1" class="paper evidence-card rot-slight" style="top: 10%; left: 85%;" onclick="openClue('news_clipping1')">
+    <div class="pin pin-blue"></div>
+    <div class="img-frame" style="background-image: url('news\ 1.png');"></div>
+    <p class="label">News Clipping</p>
+</div>
+
+    <div id="secret_map" class="paper evidence-card hidden-item rot-left" style="top: 65%; left: 15%;" onclick="openClue('secret_map')">
+        <div class="pin pin-yellow"></div>
+        <div class="img-frame" style="background-image: url('map.png');"></div>
+        <p class="label">The Estate Map</p>
+    </div>
+</div>
+
+<div id="crime-scene-modal" class="modal">
+    <div class="modal-content dossier-layout" style="max-width: 850px;">
+        <span class="close-btn" onclick="closeModal('crime-scene-modal')">&times;</span>
+        <h2 class="typewriter">OBSERVE PHOTO</h2>
+        <div id="canvas-container">
+            <img src="crime scene photo.png" id="scene-img">
+            <canvas id="drawingCanvas" width="800" height="500"></canvas>
+        </div>
+        <p id="canvas-feedback" class="handwriting">Circle a suspicious area to investigate.</p>
+    </div>
+</div>
+<div id="decipher-interface" style="display:none; margin-top: 20px; padding: 15px; background: #333; color: #0f0; border-radius: 5px; font-family: monospace;">
+    <h3>DECRYPTION TOOL</h3>
+    <p>ENCRYPTED STRING: <span style="letter-spacing: 5px; font-size: 1.5rem;">UZMD</span></p>
+    <hr>
+    <label>ENTER DECRYPTED KEYWORD:</label><br>
+    <input type="text" id="player-cipher-input" placeholder="????" maxlength="4" style="background: #000; color: #0f0; border: 1px solid #0f0; padding: 5px; margin-top: 10px; text-transform: uppercase;">
+    <button onclick="checkManualCipher()" style="background: #0f0; color: #000; border: none; padding: 5px 10px; cursor: pointer; font-weight: bold;">PROCESS</button>
+    <p id="cipher-feedback" style="font-size: 0.8rem; margin-top: 10px;"></p>
+</div>
+
+<div id="clue-modal" class="modal">
+    <div class="modal-content dossier-layout">
+        <span class="close-btn" onclick="closeModal('clue-modal')">&times;</span>
+        <div class="modal-body">
+            <div class="dossier-left">
+                <div class="profile-frame"><img id="modal-img" src=""></div>
+                <h2 id="modal-title">Subject</h2>
+                <p id="modal-desc" class="handwriting"></p>
+                
+                <div id="decipher-interface" style="display:none; background: #333; padding: 10px; border-radius: 5px; color: #0f0; margin-top: 10px;">
+                    <p style="font-size: 0.7rem;">ENCRYPTED: UZMD</p>
+                    <input type="text" id="player-cipher-input" placeholder="????" maxlength="4" style="width: 80%; text-transform: uppercase;">
+                    <button onclick="checkManualCipher()" style="margin-top:5px; width: 100%;">PROCESS</button>
+                    <p id="cipher-feedback" style="font-size: 0.6rem;"></p>
+                </div>
+            </div>
+
+            <div class="dossier-right">
+                <div id="chat-history"></div>
+                <div id="question-options"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="locker-modal" class="modal">
+    <div class="modal-content accuse-box">
+        <h2>Library Cupboard</h2>
+        <p>Enter the 4-letter decryption key:</p>
+        <input type="text" id="locker-pass" maxlength="4" placeholder="****">
+        <button class="start-btn" onclick="checkLocker()">UNLOCK</button>
+    </div>
+</div>
+
+<div id="accusationModal" class="modal">
+    <div class="modal-content accuse-box">
+        <h2 id="accuse-target">Final Verdict</h2>
+        <label>Weapon:</label>
+        <select id="w-select">
+            <option value="poison">Digitalis (Poison)</option>
+            <option value="opener">Gold Letter Opener</option>
+            <option value="watch">Blunt Force (Watch)</option>
+            <option value="syringe">Medical Syringe</option>
+        </select>
+        <label>Motive:</label>
+        <select id="m-select">
+            <option value="layoffs">Prevent Layoffs</option>
+            <option value="inheritance">Accelerate Inheritance</option>
+            <option value="rivalry">Business Takeover</option>
+            <option value="revenge">Revenge for Medical Scandal</option>
+        </select>
+        <button class="start-btn" onclick="finalizeCase()">LOCK IN VERDICT</button>
+        <button class="close-btn-simple" onclick="closeModal('accusationModal')">Cancel</button>
+        <div id="verdict-result"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<div id="arrest-screen" class="modal success-overlay">
+    <div class="arrest-container">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMTR2eXpkbHRhZ3Y4NHpwNDB6bWxlYWRrZXl6bjU0MTljYmQ1YWQzbyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/pcKoz7f46DSa0B569s/giphy.gif" id="handcuff-gif" alt="Arrested">
+        
+        <div id="confession-letter" class="paper-letter">
+            <span class="seal">VANE ESTATE</span>
+            <h2>My Solemn Confession</h2>
+            <p>I have served this house for forty years. I watched Julian grow from a boy to a cold, calculating man. When I saw the plans to automate the estate and discard the loyal staff—people with nowhere else to go—I knew I had to act.</p>
+            <p>I stole the Digitalis from the Doctor's bag. I used the secret passage behind the cupboard to enter the study. Julian died without pain, which is more than he intended for the workers of this house. I regret nothing.</p>
+            <p class="signature">— Arthur Penhaligon</p>
+            <button onclick="location.reload()" class="start-btn">CLOSE CASE</button>
+        </div>
+    </div>
+</div>
+
+<audio id="jail-sound" src="door.mp3"></audio>
+</body>
+</html>
